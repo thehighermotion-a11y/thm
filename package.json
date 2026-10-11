@@ -1,0 +1,10 @@
+{
+  "name": "the-higher-motion",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npm --prefix project run build && node -e \"const fs = require('fs'); fs.rmSync('dist', {recursive: true, force: true}); fs.cpSync('project/dist', 'dist', {recursive: true});\"",
+    "dev": "npm --prefix project run dev",
+    "preview": "npm --prefix project run preview"
+  }
+}
