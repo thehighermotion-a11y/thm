@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import {
+  Employee,
   ResourceCategory,
   BankDetails,
   DocumentType,
@@ -45,6 +46,7 @@ import {
   ProductionAsset,
   TrainingMaterial,
 } from '../types/siteData';
+import { DEFAULT_EMPLOYEES } from '../data/defaultData';
 
 interface EmployeePortalProps {
   onPageChange: (page: 'home' | 'works' | 'services' | 'about' | 'contact' | 'careers' | 'admin' | 'employee') => void;
@@ -404,7 +406,7 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
               Quick One-Click Test Login:
             </span>
             <div className="flex flex-col gap-2">
-              {((data.employees && data.employees.length > 0) ? data.employees : DEFAULT_EMPLOYEES).slice(0, 3).map((emp) => (
+              {((data.employees && data.employees.length > 0) ? data.employees : DEFAULT_EMPLOYEES).slice(0, 3).map((emp: Employee) => (
                 <button
                   key={emp.id}
                   type="button"

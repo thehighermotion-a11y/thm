@@ -12,7 +12,7 @@ High-end post-production, documentary editing, and motion design studio platform
 1. **Clone the repository**:
    ```bash
    git clone https://github.com/thehighermotion-a11y/thm.git
-   cd thm/project
+   cd thm
    ```
 
 2. **Install dependencies**:
@@ -28,7 +28,7 @@ High-end post-production, documentary editing, and motion design studio platform
    ```
 
 4. **Database Setup**:
-   Execute the SQL files located in `../supabase/`:
+   Execute the SQL files located in `supabase/`:
    - `schema.sql`: Sets up tables, RLS policies, and storage buckets.
    - `seed.sql`: Populates default projects, team members, and assets.
 

@@ -6,6 +6,7 @@ node_modules/
 dist/
 **/dist/
 dist-ssr/
+*.tsbuildinfo
 
 # Environment files & Secrets
 .env

@@ -255,7 +255,7 @@ export async function fetchSiteDataFromSupabase(): Promise<Partial<SiteData> | n
       trainingRes,
       assetSubRes,
       trainingSubRes,
-    ] = await Promise.all([
+    ] = (await Promise.all([
       supabase.from('site_settings').select('*').eq('id', 'default').maybeSingle(),
       supabase.from('hero_scenes').select('*').order('sort_order', { ascending: true }),
       supabase.from('marquee_items').select('*').order('sort_order', { ascending: true }),
@@ -269,7 +269,7 @@ export async function fetchSiteDataFromSupabase(): Promise<Partial<SiteData> | n
       supabase.from('training_materials').select('*').order('sort_order', { ascending: true }),
       supabase.from('asset_sub_options').select('name').order('sort_order', { ascending: true }),
       supabase.from('training_sub_options').select('name').order('sort_order', { ascending: true }),
-    ]);
+    ])) as any[];
 
     // Build docs lookup by employee
     const docsByEmp: Record<string, EmployeeDocument[]> = {};
@@ -357,7 +357,7 @@ export async function submitContactInquiry(inquiry: {
 }): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
   try {
-    const { error } = await supabase.from('contact_inquiries').insert([inquiry]);
+    const { error } = await supabase.from('contact_inquiries').insert([inquiry as any]);
     if (error) throw error;
     return true;
   } catch (err) {
@@ -387,7 +387,7 @@ export async function submitJobApplication(application: {
 }): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
   try {
-    const { error } = await supabase.from('job_applications').insert([application]);
+    const { error } = await supabase.from('job_applications').insert([application as any]);
     if (error) throw error;
     return true;
   } catch (err) {

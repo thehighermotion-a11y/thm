@@ -32,7 +32,7 @@ This repository contains the complete PostgreSQL schema, Row-Level Security (RLS
 2. Copy your:
    - **Project URL**
    - **Project API Anon Key**
-3. In `d:/TheHigherMotion-main/project/`, create or edit your `.env` file:
+3. In the repository root directory, create or edit your `.env` file:
    ```env
    VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
    VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY_HERE
