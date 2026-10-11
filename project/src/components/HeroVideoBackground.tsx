@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Maximize2, Play, Film, Radio, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Maximize2, Film, Radio } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { ReelScene } from '../types/siteData';
 

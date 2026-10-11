@@ -637,5 +637,29 @@ export interface Database {
         };
       };
     };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      verify_admin_passcode: {
+        Args: {
+          passcode: string;
+        };
+        Returns: boolean;
+      };
+      verify_employee_login: {
+        Args: {
+          p_email: string;
+          p_passcode: string;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
 }
