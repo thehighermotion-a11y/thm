@@ -3,27 +3,40 @@ import { Database } from '../types/database';
 import {
   SiteData,
   Project,
+  ProjectCategory,
   ReelScene,
   MarqueeItem,
   ComparisonPreset,
   Employee,
+  BankDetails,
   EmployeeWorkLog,
+  WorkCategory,
+  WorkStatus,
   EmployeeResource,
+  ResourceCategory,
   ProductionAsset,
   TrainingMaterial,
   EmployeeDocument,
-  SiteStats,
+  DocumentType,
+  DocumentStatus,
 } from '../types/siteData';
 
+interface AppEnv {
+  VITE_SUPABASE_URL?: string;
+  VITE_SUPABASE_ANON_KEY?: string;
+  VITE_SUPABASE_PUBLISHABLE_KEY?: string;
+  NEXT_PUBLIC_SUPABASE_URL?: string;
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
+}
+
+const env = (import.meta.env as unknown) as AppEnv;
+
 // Read environment variables (supports Vite VITE_ and Next.js NEXT_PUBLIC_ formats)
-const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL ||
-  (import.meta.env as any).NEXT_PUBLIC_SUPABASE_URL ||
-  '';
+const supabaseUrl = env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey =
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  (import.meta.env as any).VITE_SUPABASE_PUBLISHABLE_KEY ||
-  (import.meta.env as any).NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  env.VITE_SUPABASE_ANON_KEY ||
+  env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   '';
 
 export const isSupabaseConfigured = Boolean(
@@ -47,7 +60,7 @@ export function projectFromRow(row: Database['public']['Tables']['projects']['Ro
   return {
     id: Number(row.id),
     title: row.title,
-    category: row.category as any,
+    category: row.category as ProjectCategory,
     tags: row.tags || [],
     description: row.description,
     thumbnail: row.thumbnail,
@@ -136,7 +149,7 @@ export function employeeFromRow(
     emergencyContact: row.emergency_contact || undefined,
     emergencyPhone: row.emergency_phone || undefined,
     notes: row.notes || undefined,
-    bankDetails: (row.bank_details as any) || undefined,
+    bankDetails: (row.bank_details as unknown as BankDetails) || undefined,
     documents: docs,
   };
 }
@@ -145,12 +158,12 @@ export function documentFromRow(row: Database['public']['Tables']['employee_docu
   return {
     id: row.id,
     title: row.title,
-    type: row.type as any,
+    type: row.type as DocumentType,
     fileName: row.file_name,
     fileSize: row.file_size || undefined,
     fileUrl: row.file_url || undefined,
     uploadDate: row.upload_date,
-    status: row.status as any,
+    status: row.status as DocumentStatus,
     adminNotes: row.admin_notes || undefined,
   };
 }
@@ -162,11 +175,11 @@ export function workLogFromRow(row: Database['public']['Tables']['employee_work_
     employeeName: row.employee_name,
     projectTitle: row.project_title,
     taskDescription: row.task_description,
-    category: row.category as any,
+    category: row.category as WorkCategory,
     hoursSpent: Number(row.hours_spent),
     date: row.date,
     deliverableUrl: row.deliverable_url || undefined,
-    status: row.status as any,
+    status: row.status as WorkStatus,
     adminFeedback: row.admin_feedback || undefined,
     createdAt: row.created_at,
   };
@@ -176,7 +189,7 @@ export function resourceFromRow(row: Database['public']['Tables']['employee_reso
   return {
     id: row.id,
     title: row.title,
-    category: row.category as any,
+    category: row.category as ResourceCategory,
     description: row.description,
     url: row.url,
     fileType: row.file_type || undefined,
@@ -209,7 +222,7 @@ export function trainingMaterialFromRow(row: Database['public']['Tables']['train
     url: row.url,
     videoUrl: row.video_url || undefined,
     duration: row.duration || undefined,
-    level: (row.level as any) || undefined,
+    level: (row.level as TrainingMaterial['level']) || undefined,
     instructor: row.instructor || undefined,
     fileType: row.file_type || undefined,
     size: row.size || undefined,

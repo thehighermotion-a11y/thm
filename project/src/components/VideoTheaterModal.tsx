@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ExternalLink, Eye, Film, Sparkles, Youtube } from 'lucide-react';
+import { X, ExternalLink, Youtube } from 'lucide-react';
 
 export interface TheaterVideoData {
   youtubeId: string;

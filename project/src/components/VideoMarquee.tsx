@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Eye, Clock, Youtube, Sparkles } from 'lucide-react';
+import { Play, Eye, Clock, Sparkles } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { MarqueeItem } from '../types/siteData';
 

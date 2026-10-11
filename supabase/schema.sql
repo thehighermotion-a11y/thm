@@ -434,19 +434,28 @@ $$;
 -- ==============================================================================
 -- 7. SUPABASE STORAGE BUCKETS (OPTIONAL / AUTO-INITIALIZED)
 -- ==============================================================================
--- Inserts storage buckets if storage schema exists
-insert into storage.buckets (id, name, public)
-values
-  ('portfolio-media', 'portfolio-media', true),
-  ('production-assets', 'production-assets', true),
-  ('employee-documents', 'employee-documents', false)
-on conflict (id) do nothing;
+do $$
+begin
+  -- Inserts storage buckets if storage schema exists
+  insert into storage.buckets (id, name, public)
+  values
+    ('portfolio-media', 'portfolio-media', true),
+    ('production-assets', 'production-assets', true),
+    ('employee-documents', 'employee-documents', false)
+  on conflict (id) do nothing;
 
--- Storage policies
-create policy "Public Access Portfolio Media"
-on storage.objects for select
-using ( bucket_id in ('portfolio-media', 'production-assets') );
+  -- Storage policies with idempotent drop
+  drop policy if exists "Public Access Portfolio Media" on storage.objects;
+  drop policy if exists "Allow Upload Portfolio Media" on storage.objects;
 
-create policy "Allow Upload Portfolio Media"
-on storage.objects for insert
-with check ( bucket_id in ('portfolio-media', 'production-assets', 'employee-documents') );
+  create policy "Public Access Portfolio Media"
+  on storage.objects for select
+  using ( bucket_id in ('portfolio-media', 'production-assets') );
+
+  create policy "Allow Upload Portfolio Media"
+  on storage.objects for insert
+  with check ( bucket_id in ('portfolio-media', 'production-assets', 'employee-documents') );
+exception when others then
+  raise notice 'Storage configuration skipped or already initialized: %', sqlerrm;
+end;
+$$;
