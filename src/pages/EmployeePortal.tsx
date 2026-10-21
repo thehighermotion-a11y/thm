@@ -497,24 +497,6 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
               })}
             </nav>
 
-            {/* Quick KPI Stats Summary in Sidebar */}
-            <div className="p-3 bg-neutral-950/60 rounded-xl border border-neutral-800/80 space-y-2">
-              <span className="text-[10px] uppercase font-mono text-neutral-400 block font-semibold">Activity Summary</span>
-              <div className="grid grid-cols-3 gap-1 text-center">
-                <div className="bg-neutral-900/80 p-1.5 rounded-lg border border-neutral-800">
-                  <div className="text-xs font-bold text-white">{totalHours.toFixed(1)}h</div>
-                  <div className="text-[9px] text-neutral-400 font-mono">Logged</div>
-                </div>
-                <div className="bg-neutral-900/80 p-1.5 rounded-lg border border-neutral-800">
-                  <div className="text-xs font-bold text-emerald-400">{approvedTasks}</div>
-                  <div className="text-[9px] text-neutral-400 font-mono">Approved</div>
-                </div>
-                <div className="bg-neutral-900/80 p-1.5 rounded-lg border border-neutral-800">
-                  <div className="text-xs font-bold text-amber-400">{underReviewTasks}</div>
-                  <div className="text-[9px] text-neutral-400 font-mono">Review</div>
-                </div>
-              </div>
-            </div>
 
             {/* Studio Navigation & Sign Out */}
             <div className="pt-4 border-t border-neutral-800 space-y-1.5">
