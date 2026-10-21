@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Phone, MapPin, Briefcase, Lock, User } from 'lucide-react';
+import { Mail, Phone, MapPin, Briefcase } from 'lucide-react';
 
 interface FooterProps {
   onPageChange?: (page: 'home' | 'works' | 'services' | 'about' | 'contact' | 'careers' | 'admin' | 'employee') => void;
@@ -159,35 +159,11 @@ const Footer: React.FC<FooterProps> = ({ onPageChange }) => {
           We're Hiring — Join the Crew
         </button>
 
-        {/* Copyright & Discreet Admin / Employee Portal */}
+        {/* Copyright */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-center">
           <p className="thm-footer-copy">
             © 2026 Higher Motion. All rights reserved.
           </p>
-          <span className="hidden sm:inline text-white/20">•</span>
-          <button
-            onClick={() => {
-              onPageChange?.('employee' as any);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="text-[11px] font-mono text-white/40 hover:text-white flex items-center gap-1.5 transition-colors"
-            title="Employee Workspace & Assets"
-          >
-            <User size={10} />
-            <span>CREW PORTAL</span>
-          </button>
-          <span className="hidden sm:inline text-white/20">•</span>
-          <button
-            onClick={() => {
-              onPageChange?.('admin' as any);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="text-[11px] font-mono text-white/30 hover:text-red-400 flex items-center gap-1.5 transition-colors"
-            title="Studio CMS Control Panel"
-          >
-            <Lock size={10} />
-            <span>STUDIO CMS</span>
-          </button>
         </div>
 
       </div>

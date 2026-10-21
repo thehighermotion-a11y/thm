@@ -281,13 +281,26 @@ export default function App() {
   //   https://thehighermotion.com/#careers
   // loads the careers page directly, with no extra config needed.
   const getPageFromHash = (): PageType => {
-    // 1. Check URL hash first (e.g. #admin, #employee, #works)
-    const hash = window.location.hash.replace('#', '').toLowerCase().trim() as PageType;
-    if (pages.includes(hash)) return hash;
+    const rawHash = window.location.hash.replace(/^#\/?/, '').toLowerCase().trim();
+    const rawPath = window.location.pathname.replace(/^\//, '').toLowerCase().trim();
+    const searchParams = new URLSearchParams(window.location.search);
+    const portalParam = searchParams.get('portal')?.toLowerCase() || searchParams.get('access')?.toLowerCase();
 
-    // 2. Check pathname (e.g. /admin, /employee, /works)
-    const path = window.location.pathname.replace(/^\//, '').toLowerCase().trim() as PageType;
-    if (pages.includes(path)) return path;
+    // 1. Studio CMS hidden aliases
+    const adminAliases = ['admin', 'studio-cms', 'thm-admin', 'thm-studio-cms', 'cms'];
+    if (adminAliases.includes(rawHash) || adminAliases.includes(rawPath) || portalParam === 'admin' || portalParam === 'cms') {
+      return 'admin';
+    }
+
+    // 2. Crew / Employee Portal hidden aliases
+    const employeeAliases = ['employee', 'crew', 'crew-portal', 'thm-crew', 'thm-crew-portal', 'internal'];
+    if (employeeAliases.includes(rawHash) || employeeAliases.includes(rawPath) || portalParam === 'crew' || portalParam === 'employee') {
+      return 'employee';
+    }
+
+    // 3. Regular public pages
+    if (pages.includes(rawHash as PageType)) return rawHash as PageType;
+    if (pages.includes(rawPath as PageType)) return rawPath as PageType;
 
     return 'home';
   };
@@ -320,7 +333,15 @@ export default function App() {
 
   // ── Keep URL hash in sync with current page ──────────────────────────────
   useEffect(() => {
-    const newHash = page === 'home' ? '' : `#${page}`;
+    let newHash = '';
+    if (page === 'admin') {
+      newHash = '#thm-studio-cms';
+    } else if (page === 'employee') {
+      newHash = '#thm-crew-portal';
+    } else if (page !== 'home') {
+      newHash = `#${page}`;
+    }
+
     if (window.location.hash !== newHash) {
       window.history.replaceState(null, '', newHash || window.location.pathname);
     }
@@ -362,20 +383,21 @@ export default function App() {
     document.body.addEventListener('mouseleave', onLeave);
     if (window.scrollY > 50) setNavExp(true);
 
-    // Keyboard shortcut (Ctrl+Shift+A) & URL Hash (#admin)
+    // Keyboard shortcuts:
+    // Ctrl+Shift+A (or Cmd+Shift+A) -> Studio CMS
+    // Ctrl+Shift+E (or Cmd+Shift+E) -> Crew Portal
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        setPage((prev) => (prev === 'admin' ? 'home' : 'admin'));
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey) {
+        if (e.key === 'A' || e.key === 'a') {
+          e.preventDefault();
+          setPage((prev) => (prev === 'admin' ? 'home' : 'admin'));
+        } else if (e.key === 'E' || e.key === 'e') {
+          e.preventDefault();
+          setPage((prev) => (prev === 'employee' ? 'home' : 'employee'));
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    if (window.location.hash === '#admin') {
-      setPage('admin');
-    }
-    if (window.location.hash === '#employee') {
-      setPage('employee');
-    }
 
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -441,26 +463,7 @@ export default function App() {
         onToggleExpand={toggleNav}
       />
 
-      {page !== 'admin' && page !== 'employee' && (
-        <div className="fixed top-5 right-5 z-[500] hidden md:flex items-center gap-2">
-          <button
-            onClick={() => changePage('employee')}
-            className="px-3 py-1.5 rounded-full bg-neutral-900/80 hover:bg-neutral-800 text-[11px] font-mono text-neutral-400 hover:text-white border border-neutral-800 backdrop-blur-md transition-all shadow-md flex items-center gap-1.5"
-            title="Employee Workspace (or /employee)"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>Crew Portal</span>
-          </button>
-          <button
-            onClick={() => changePage('admin')}
-            className="px-3 py-1.5 rounded-full bg-neutral-900/80 hover:bg-red-950/80 text-[11px] font-mono text-neutral-400 hover:text-red-300 border border-neutral-800 hover:border-red-500/40 backdrop-blur-md transition-all shadow-md flex items-center gap-1.5"
-            title="Admin Control Panel (or /admin or Ctrl+Shift+A)"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
-            <span>Studio Admin</span>
-          </button>
-        </div>
-      )}
+
 
       <main className={`page-container ${transitioning ? 'transitioning' : ''}`}>
         {renderPage()}

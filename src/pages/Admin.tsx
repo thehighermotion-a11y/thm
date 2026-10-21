@@ -55,7 +55,6 @@ import {
   BankDetails,
   EmployeeDocument,
   DocumentStatus,
-  EmployeeWorkLog,
   WorkStatus,
   ProductionAsset,
   TrainingMaterial,
@@ -65,7 +64,7 @@ interface AdminProps {
   onPageChange: (page: 'home' | 'works' | 'services' | 'about' | 'contact' | 'careers' | 'admin' | 'employee') => void;
 }
 
-type TabType = 'hero' | 'marquee' | 'works' | 'employees' | 'worktracker' | 'assets' | 'training' | 'settings';
+type TabType = 'hero' | 'marquee' | 'works' | 'employees' | 'assets' | 'training' | 'settings';
 
 export const Admin: React.FC<AdminProps> = ({ onPageChange }) => {
   const {
@@ -88,10 +87,6 @@ export const Admin: React.FC<AdminProps> = ({ onPageChange }) => {
     deleteEmployee,
     updateBankDetails,
     updateDocumentStatus,
-    addWorkLog,
-    updateWorkLog,
-    deleteWorkLog,
-    updateWorkLogStatus,
     addResource,
     updateResource,
     deleteResource,
@@ -189,12 +184,6 @@ export const Admin: React.FC<AdminProps> = ({ onPageChange }) => {
   const [docNotesState, setDocNotesState] = useState<{ [docId: string]: string }>({});
   const [copiedPayroll, setCopiedPayroll] = useState(false);
 
-  // Studio Work Tracker State
-  const [workFilterEmp, setWorkFilterEmp] = useState('All');
-  const [workFilterStatus, setWorkFilterStatus] = useState('All');
-  const [workFilterCat, setWorkFilterCat] = useState('All');
-  const [feedbackModalLog, setFeedbackModalLog] = useState<EmployeeWorkLog | null>(null);
-  const [feedbackNote, setFeedbackNote] = useState('');
 
   // ── Production Assets State & Suboptions ──
   const [assetFilterSubOption, setAssetFilterSubOption] = useState<string>('All');
@@ -490,7 +479,6 @@ export const Admin: React.FC<AdminProps> = ({ onPageChange }) => {
                 { id: 'marquee', label: 'Marquee Clips', icon: Layers, count: data.marqueeRowOne.length + data.marqueeRowTwo.length },
                 { id: 'works', label: 'Works Catalog', icon: Eye, count: data.projects.length },
                 { id: 'employees', label: 'Crew & Profiles', icon: Users, count: data.employees.length },
-                { id: 'worktracker', label: 'Studio Work Tracker', icon: Clock, count: (data.workLogs || []).length },
                 { id: 'assets', label: 'Production Assets', icon: FolderOpen, count: (data.productionAssets || []).length },
                 { id: 'training', label: 'Training Materials', icon: GraduationCap, count: (data.trainingMaterials || []).length },
                 { id: 'settings', label: 'Stats & Settings', icon: Settings },
@@ -1172,7 +1160,7 @@ export const Admin: React.FC<AdminProps> = ({ onPageChange }) => {
                 }}
                 className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium self-start"
               >
-                + Add Project
+                + Add Clip to Catalog
               </button>
             </div>
 
@@ -1588,58 +1576,6 @@ export const Admin: React.FC<AdminProps> = ({ onPageChange }) => {
                     </div>
 
                     <div className="space-y-1.5 text-xs text-neutral-400 py-3 border-y border-neutral-800 font-mono">
-                      <div className="flex items-center justify-between">
-                        <span className="text-neutral-500">Email:</span>
-                        <span className="text-neutral-200">{emp.email}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-neutral-500">Login PIN:</span>
-                        <span className="text-neutral-200 font-bold">{emp.passcode}</span>
-                      </div>
-                      {emp.phone && (
-                        <div className="flex items-center justify-between">
-                          <span className="text-neutral-500">Phone:</span>
-                          <span className="text-neutral-300">{emp.phone}</span>
-                        </div>
-                      )}
-                      <div className="flex items-center justify-between">
-                        <span className="text-neutral-500">Joined:</span>
-                        <span className="text-neutral-300">{emp.joinDate}</span>
-                      </div>
-                    </div>
-
-                    {/* Bank & Document Quick Badges */}
-                    <div className="pt-2.5 pb-1 space-y-1.5 text-[11px] font-mono border-b border-neutral-800">
-                      <div className="flex items-center justify-between">
-                        <span className="text-neutral-500 flex items-center gap-1">
-                          <CreditCard size={11} className="text-neutral-400" /> Bank Credit:
-                        </span>
-                        {emp.bankDetails ? (
-                          <span className="text-emerald-400 font-semibold truncate max-w-[140px]">
-                            {emp.bankDetails.bankName} (••{emp.bankDetails.accountNumber.slice(-4)})
-                          </span>
-                        ) : (
-                          <span className="text-amber-400">Not configured</span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <span className="text-neutral-500 flex items-center gap-1">
-                          <FileCheck size={11} className="text-neutral-400" /> KYC Documents:
-                        </span>
-                        <span className="text-neutral-300">
-                          {emp.documents?.length || 0} Docs ({(emp.documents || []).filter(d => d.status === 'Verified').length} Verified)
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <span className="text-neutral-500 flex items-center gap-1">
-                          <Clock size={11} className="text-neutral-400" /> Work Output:
-                        </span>
-                        <span className="text-red-400 font-semibold">
-                          {(data.workLogs || []).filter(w => w.employeeId === emp.id).reduce((s, w) => s + (Number(w.hoursSpent) || 0), 0)} hrs logged
-                        </span>
-                      </div>
                     </div>
 
                     {emp.notes && (
@@ -2189,43 +2125,6 @@ export const Admin: React.FC<AdminProps> = ({ onPageChange }) => {
                       )}
                     </div>
 
-                    {/* 4. Work History Summary */}
-                    <div>
-                      <h4 className="text-xs font-mono uppercase tracking-wider text-neutral-400 font-bold mb-2 flex items-center gap-1.5">
-                        <Clock size={14} className="text-red-500" />
-                        <span>Work Done By {inspectingEmployee.name}</span>
-                      </h4>
-                      {(() => {
-                        const logs = (data.workLogs || []).filter(w => w.employeeId === inspectingEmployee.id);
-                        if (logs.length === 0) {
-                          return (
-                            <div className="bg-black/40 border border-neutral-800 rounded-xl p-3 text-center text-neutral-400">
-                              No work entries logged yet.
-                            </div>
-                          );
-                        }
-                        return (
-                          <div className="space-y-2">
-                            {logs.map(l => (
-                              <div key={l.id} className="bg-black/60 border border-neutral-800 rounded-xl p-3 flex items-center justify-between">
-                                <div>
-                                  <div className="flex items-center gap-2">
-                                    <span className="font-bold text-white text-xs">{l.projectTitle}</span>
-                                    <span className="text-[10px] text-neutral-400 font-mono">({l.category} • {l.hoursSpent} hrs)</span>
-                                  </div>
-                                  <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-1">{l.taskDescription}</p>
-                                </div>
-                                <span className={`px-2 py-0.5 rounded text-[9px] font-mono font-semibold ${
-                                  l.status === 'Approved' ? 'bg-emerald-950 text-emerald-400' : 'bg-amber-950 text-amber-400'
-                                }`}>
-                                  {l.status}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        );
-                      })()}
-                    </div>
                   </div>
 
                   <div className="mt-6 pt-4 border-t border-neutral-800 flex justify-end">
@@ -2242,309 +2141,6 @@ export const Admin: React.FC<AdminProps> = ({ onPageChange }) => {
           </div>
         )}
 
-        {/* ── TAB: STUDIO WORK TRACKER & MONITORING ──────────────────────────── */}
-        {activeTab === 'worktracker' && (
-          <div className="space-y-6">
-            {/* Header & Stats */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Clock size={18} className="text-red-500" />
-                  <span>Studio Work Tracker & Deliverables Monitoring</span>
-                </h3>
-                <p className="text-xs text-neutral-400 font-light mt-0.5">
-                  Monitor daily hours, review editor output links, approve shots, and send revision feedback to the crew.
-                </p>
-              </div>
-            </div>
-
-            {/* KPI Cards Strip */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-1">Total Team Hours</span>
-                <span className="text-2xl font-bold font-mono text-white">
-                  {(data.workLogs || []).reduce((acc, curr) => acc + (Number(curr.hoursSpent) || 0), 0).toFixed(1)}{' '}
-                  <span className="text-xs text-neutral-400 font-normal">hrs</span>
-                </span>
-              </div>
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-1">Pending Review</span>
-                <span className="text-2xl font-bold font-mono text-amber-400">
-                  {(data.workLogs || []).filter(w => w.status === 'Submitted for Review').length}
-                </span>
-              </div>
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-1">Approved Tasks</span>
-                <span className="text-2xl font-bold font-mono text-emerald-400">
-                  {(data.workLogs || []).filter(w => w.status === 'Approved').length}
-                </span>
-              </div>
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-1">Revisions Requested</span>
-                <span className="text-2xl font-bold font-mono text-rose-400">
-                  {(data.workLogs || []).filter(w => w.status === 'Revisions Requested').length}
-                </span>
-              </div>
-            </div>
-
-            {/* Filter Bar */}
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-3 flex flex-wrap items-center gap-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-neutral-400 font-mono text-[11px]">Crew Member:</span>
-                <select
-                  value={workFilterEmp}
-                  onChange={(e) => setWorkFilterEmp(e.target.value)}
-                  className="bg-black border border-neutral-700 rounded-lg px-2.5 py-1 text-white focus:outline-none text-xs"
-                >
-                  <option value="All">All Crew Members</option>
-                  {data.employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>{emp.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-neutral-400 font-mono text-[11px]">Status:</span>
-                <select
-                  value={workFilterStatus}
-                  onChange={(e) => setWorkFilterStatus(e.target.value)}
-                  className="bg-black border border-neutral-700 rounded-lg px-2.5 py-1 text-white focus:outline-none text-xs"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="Submitted for Review">Submitted for Review</option>
-                  <option value="Approved">Approved</option>
-                  <option value="Revisions Requested">Revisions Requested</option>
-                  <option value="In Progress">In Progress</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-neutral-400 font-mono text-[11px]">Category:</span>
-                <select
-                  value={workFilterCat}
-                  onChange={(e) => setWorkFilterCat(e.target.value)}
-                  className="bg-black border border-neutral-700 rounded-lg px-2.5 py-1 text-white focus:outline-none text-xs"
-                >
-                  <option value="All">All Crafts</option>
-                  <option value="Editorial">Editorial</option>
-                  <option value="Color Grading">Color Grading</option>
-                  <option value="VFX / Comp">VFX / Comp</option>
-                  <option value="Sound Design">Sound Design</option>
-                  <option value="Motion Graphics">Motion Graphics</option>
-                  <option value="3D / CGI">3D / CGI</option>
-                  <option value="QC / Delivery">QC / Delivery</option>
-                </select>
-              </div>
-
-              {(workFilterEmp !== 'All' || workFilterStatus !== 'All' || workFilterCat !== 'All') && (
-                <button
-                  onClick={() => {
-                    setWorkFilterEmp('All');
-                    setWorkFilterStatus('All');
-                    setWorkFilterCat('All');
-                  }}
-                  className="text-red-400 hover:text-red-300 font-mono text-[11px] underline ml-auto"
-                >
-                  Reset Filters
-                </button>
-              )}
-            </div>
-
-            {/* Work Logs List */}
-            {(() => {
-              const filtered = (data.workLogs || []).filter((w) => {
-                const matchEmp = workFilterEmp === 'All' || w.employeeId === workFilterEmp;
-                const matchStatus = workFilterStatus === 'All' || w.status === workFilterStatus;
-                const matchCat = workFilterCat === 'All' || w.category === workFilterCat;
-                return matchEmp && matchStatus && matchCat;
-              });
-
-              if (filtered.length === 0) {
-                return (
-                  <div className="text-center py-16 bg-neutral-900/50 rounded-2xl border border-neutral-800 text-neutral-400 text-xs">
-                    No work entries match the selected filters.
-                  </div>
-                );
-              }
-
-              return (
-                <div className="space-y-4">
-                  {filtered.map((log) => (
-                    <div
-                      key={log.id}
-                      className="bg-neutral-900 border border-neutral-800 hover:border-neutral-700 rounded-2xl p-5 transition-all"
-                    >
-                      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2.5 flex-wrap mb-2">
-                            <span className="font-bold text-white text-sm">{log.employeeName}</span>
-                            <span className="text-neutral-500 text-xs">•</span>
-                            <span className="font-semibold text-neutral-200 text-xs">{log.projectTitle}</span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-neutral-800 text-neutral-300">
-                              {log.category}
-                            </span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-neutral-800 text-neutral-400">
-                              {log.hoursSpent} hrs
-                            </span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono text-neutral-400">
-                              {log.date}
-                            </span>
-                            <span className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-bold ${
-                              log.status === 'Approved'
-                                ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                                : log.status === 'Submitted for Review'
-                                ? 'bg-amber-950 text-amber-400 border border-amber-800'
-                                : log.status === 'Revisions Requested'
-                                ? 'bg-rose-950 text-rose-400 border border-rose-800'
-                                : 'bg-blue-950 text-blue-400 border border-blue-800'
-                            }`}>
-                              {log.status}
-                            </span>
-                          </div>
-
-                          <p className="text-xs text-neutral-300 leading-relaxed whitespace-pre-wrap">
-                            {log.taskDescription}
-                          </p>
-
-                          {log.deliverableUrl && (
-                            <div className="mt-2.5 flex items-center gap-2">
-                              <span className="text-[11px] text-neutral-500 font-mono">Deliverable:</span>
-                              <a
-                                href={log.deliverableUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-[11px] text-red-400 hover:text-red-300 underline font-mono flex items-center gap-1 truncate max-w-md"
-                              >
-                                <span>{log.deliverableUrl}</span>
-                                <ExternalLink size={11} />
-                              </a>
-                            </div>
-                          )}
-
-                          {log.adminFeedback && (
-                            <div className="mt-3 bg-red-950/20 border border-red-500/30 rounded-xl p-3 text-xs">
-                              <span className="text-[10px] font-mono text-red-400 block mb-0.5 font-bold uppercase">
-                                Feedback Given to {log.employeeName}:
-                              </span>
-                              <p className="text-neutral-200 italic">{log.adminFeedback}</p>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Admin Action Controls */}
-                        <div className="flex items-center gap-2 self-end lg:self-start shrink-0">
-                          {log.status !== 'Approved' && (
-                            <button
-                              onClick={() => {
-                                updateWorkLogStatus(log.id, 'Approved');
-                                showToast(`Approved task by ${log.employeeName}`);
-                              }}
-                              className="px-3 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-400 border border-emerald-800 text-xs font-medium flex items-center gap-1 transition-colors"
-                            >
-                              <Check size={12} />
-                              <span>Approve</span>
-                            </button>
-                          )}
-
-                          <button
-                            onClick={() => {
-                              setFeedbackModalLog(log);
-                              setFeedbackNote(log.adminFeedback || '');
-                            }}
-                            className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-medium flex items-center gap-1 transition-colors"
-                          >
-                            <MessageSquare size={12} />
-                            <span>{log.adminFeedback ? 'Edit Feedback' : 'Give Feedback'}</span>
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              if (confirm(`Delete work log "${log.projectTitle}"?`)) {
-                                deleteWorkLog(log.id);
-                                showToast('Work log deleted');
-                              }
-                            }}
-                            className="p-1.5 rounded-lg bg-neutral-800 hover:bg-red-950 text-neutral-400 hover:text-red-400 transition-colors"
-                            title="Delete Log"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              );
-            })()}
-
-            {/* Modal: Admin Feedback & Revisions */}
-            {feedbackModalLog && (
-              <div className="fixed inset-0 z-[99999] bg-black/80 flex items-center justify-center p-4">
-                <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 max-w-md w-full shadow-2xl relative">
-                  <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                    <MessageSquare size={16} className="text-red-500" />
-                    <span>Revision Feedback & Task Review</span>
-                  </h3>
-                  <p className="text-xs text-neutral-400 mb-4 font-light">
-                    For <span className="text-white font-semibold">{feedbackModalLog.employeeName}</span> on "{feedbackModalLog.projectTitle}"
-                  </p>
-
-                  <div className="space-y-4 text-xs">
-                    <div>
-                      <label className="block text-[11px] font-mono text-neutral-400 mb-1">Update Status</label>
-                      <select
-                        defaultValue={feedbackModalLog.status}
-                        id="feedback-status-select"
-                        className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
-                      >
-                        <option value="Approved">Approved</option>
-                        <option value="Revisions Requested">Revisions Requested</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Submitted for Review">Submitted for Review</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-mono text-neutral-400 mb-1">
-                        Revision Directive / Notes for Editor
-                      </label>
-                      <textarea
-                        rows={4}
-                        value={feedbackNote}
-                        onChange={(e) => setFeedbackNote(e.target.value)}
-                        placeholder="e.g. Color balance on bodycam scene 3 looks slightly high in reds. Please pull magenta down 10% and re-export..."
-                        className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-3 border-t border-neutral-800">
-                      <button
-                        type="button"
-                        onClick={() => setFeedbackModalLog(null)}
-                        className="px-4 py-2 rounded-xl bg-neutral-800 text-xs text-white/70 hover:text-white"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const select = document.getElementById('feedback-status-select') as HTMLSelectElement;
-                          const newStatus = (select?.value as WorkStatus) || feedbackModalLog.status;
-                          updateWorkLogStatus(feedbackModalLog.id, newStatus, feedbackNote);
-                          setFeedbackModalLog(null);
-                          showToast('Feedback and status updated for employee');
-                        }}
-                        className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs text-white font-semibold"
-                      >
-                        Save & Send Feedback
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* ── TAB 5: PRODUCTION ASSETS (WITH EDITABLE SUBOPTIONS) ───────────── */}
         {activeTab === 'assets' && (

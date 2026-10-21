@@ -41,8 +41,6 @@ import {
   ResourceCategory,
   BankDetails,
   DocumentType,
-  WorkCategory,
-  WorkStatus,
   ProductionAsset,
   TrainingMaterial,
 } from '../types/siteData';
@@ -52,7 +50,7 @@ interface EmployeePortalProps {
   onPageChange: (page: 'home' | 'works' | 'services' | 'about' | 'contact' | 'careers' | 'admin' | 'employee') => void;
 }
 
-type PortalSection = 'profile' | 'tracker' | 'assets' | 'training';
+type PortalSection = 'profile' | 'assets' | 'training';
 
 export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) => {
   const {
@@ -64,8 +62,6 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
     updateBankDetails,
     addDocument,
     deleteDocument,
-    addWorkLog,
-    deleteWorkLog,
   } = useSiteData();
 
   // Login form state
@@ -166,17 +162,6 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
     fileUrl: '#',
   });
 
-  // ── Work log modal state ──
-  const [isLoggingWork, setIsLoggingWork] = useState(false);
-  const [workForm, setWorkForm] = useState({
-    projectTitle: '',
-    taskDescription: '',
-    category: 'Editorial' as WorkCategory,
-    hoursSpent: 4,
-    date: new Date().toISOString().slice(0, 10),
-    deliverableUrl: '',
-    status: 'Submitted for Review' as WorkStatus,
-  });
 
   // Handle Login
   const handleLogin = (e: React.FormEvent) => {
@@ -289,34 +274,6 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
     showToast('Document uploaded for admin review');
   };
 
-  // Handle Work Log Submit
-  const handleAddWorkLog = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentEmployee || !workForm.projectTitle || !workForm.taskDescription) return;
-    addWorkLog({
-      employeeId: currentEmployee.id,
-      employeeName: currentEmployee.name,
-      projectTitle: workForm.projectTitle,
-      taskDescription: workForm.taskDescription,
-      category: workForm.category,
-      hoursSpent: Number(workForm.hoursSpent) || 1,
-      date: workForm.date,
-      deliverableUrl: workForm.deliverableUrl,
-      status: workForm.status,
-      adminFeedback: '',
-    });
-    setIsLoggingWork(false);
-    setWorkForm({
-      projectTitle: '',
-      taskDescription: '',
-      category: 'Editorial',
-      hoursSpent: 4,
-      date: new Date().toISOString().slice(0, 10),
-      deliverableUrl: '',
-      status: 'Submitted for Review',
-    });
-    showToast('Work entry logged successfully');
-  };
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 1. LOGIN SCREEN (AUTHENTICATION)
@@ -333,7 +290,7 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
             CREW <span className="text-red-500">WORKSPACE</span>
           </h2>
           <p className="text-xs text-white/60 mb-6 font-light">
-            Sign in to access your crew profile, salary credit bank details, work tracker, and production asset hub.
+            Sign in to access your crew profile, salary credit bank details, and production asset hub.
           </p>
 
           <form onSubmit={handleLogin} className="space-y-4 text-left">
@@ -451,14 +408,6 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
   // 2. LOGGED-IN EMPLOYEE WORKSPACE
   // ─────────────────────────────────────────────────────────────────────────────
 
-  // Filtered work logs for this employee
-  const myWorkLogs = (data.workLogs || []).filter(
-    (log) => log.employeeId === currentEmployee.id
-  );
-
-  const totalHours = myWorkLogs.reduce((acc, curr) => acc + (Number(curr.hoursSpent) || 0), 0);
-  const approvedTasks = myWorkLogs.filter((l) => l.status === 'Approved').length;
-  const underReviewTasks = myWorkLogs.filter((l) => l.status === 'Submitted for Review').length;
 
 
 
@@ -496,26 +445,6 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
               </div>
             </div>
 
-            {/* Quick Action: Log Today's Work */}
-            <button
-              onClick={() => {
-                setActiveTab('tracker');
-                setWorkForm({
-                  projectTitle: '',
-                  taskDescription: '',
-                  category: 'Editorial',
-                  hoursSpent: 4,
-                  date: new Date().toISOString().slice(0, 10),
-                  deliverableUrl: '',
-                  status: 'Submitted for Review',
-                });
-                setIsLoggingWork(true);
-              }}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-all shadow-md flex items-center justify-center gap-2 group"
-            >
-              <Plus size={15} />
-              <span>+ Log Today's Work</span>
-            </button>
 
             {/* Navigation Tabs */}
             <nav className="space-y-1">
@@ -526,12 +455,6 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
                   label: 'Profile & Salary Bank',
                   icon: User,
                   count: (currentEmployee.documents || []).length > 0 ? `${(currentEmployee.documents || []).length} Docs` : undefined,
-                },
-                {
-                  id: 'tracker',
-                  label: 'Daily Work Tracker',
-                  icon: Clock,
-                  count: myWorkLogs.length,
                 },
                 {
                   id: 'assets',
@@ -1381,288 +1304,6 @@ export const EmployeePortal: React.FC<EmployeePortalProps> = ({ onPageChange }) 
                         className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs text-white font-semibold"
                       >
                         Upload Document
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ─────────────────────────────────────────────────────────────────────────────
-            TAB 2: DAILY WORK TRACKER & TIMESHEETS
-        ───────────────────────────────────────────────────────────────────────────── */}
-        {activeTab === 'tracker' && (
-          <div className="space-y-6">
-            {/* Summary KPI Strip */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-1">Total Hours Logged</span>
-                <span className="text-2xl font-bold font-mono text-white">{totalHours.toFixed(1)} <span className="text-xs text-neutral-400 font-normal">hrs</span></span>
-              </div>
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-1">Approved Tasks</span>
-                <span className="text-2xl font-bold font-mono text-emerald-400">{approvedTasks}</span>
-              </div>
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-1">Under Review</span>
-                <span className="text-2xl font-bold font-mono text-amber-400">{underReviewTasks}</span>
-              </div>
-              <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-1">Total Work Entries</span>
-                <span className="text-2xl font-bold font-mono text-red-500">{myWorkLogs.length}</span>
-              </div>
-            </div>
-
-            {/* Tracker Header & Log Button */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-              <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Briefcase size={18} className="text-red-500" />
-                  <span>Work Logged & Output Timeline</span>
-                </h3>
-                <p className="text-xs text-neutral-400 font-light mt-0.5">
-                  Record your completed shots, editorial sequences, color passes, and asset exports for studio review.
-                </p>
-              </div>
-
-              <button
-                onClick={() => setIsLoggingWork(true)}
-                className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-all shadow-md flex items-center gap-2"
-              >
-                <Plus size={15} />
-                <span>Log Today's Work</span>
-              </button>
-            </div>
-
-            {/* Work Logs List */}
-            {myWorkLogs.length === 0 ? (
-              <div className="text-center py-16 bg-neutral-900/50 rounded-2xl border border-neutral-800 text-neutral-400 text-xs">
-                <Clock size={32} className="mx-auto mb-3 opacity-30 text-neutral-400" />
-                <p className="mb-2">No work entries logged yet.</p>
-                <button
-                  onClick={() => setIsLoggingWork(true)}
-                  className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs mt-2"
-                >
-                  Log Your First Task
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {myWorkLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="bg-neutral-900 border border-neutral-800 hover:border-neutral-700 rounded-2xl p-5 transition-all"
-                  >
-                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
-                          <h4 className="text-sm font-bold text-white">{log.projectTitle}</h4>
-                          <span className="px-2.5 py-0.5 rounded text-[10px] font-mono bg-neutral-800 text-neutral-300">
-                            {log.category}
-                          </span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-neutral-800 text-neutral-400">
-                            {log.hoursSpent} hrs
-                          </span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono text-neutral-400">
-                            {log.date}
-                          </span>
-                          <span className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-bold ${
-                            log.status === 'Approved'
-                              ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                              : log.status === 'Submitted for Review'
-                              ? 'bg-amber-950 text-amber-400 border border-amber-800'
-                              : log.status === 'Revisions Requested'
-                              ? 'bg-rose-950 text-rose-400 border border-rose-800'
-                              : 'bg-blue-950 text-blue-400 border border-blue-800'
-                          }`}>
-                            {log.status}
-                          </span>
-                        </div>
-
-                        <p className="text-xs text-neutral-300 leading-relaxed mt-2 whitespace-pre-wrap">
-                          {log.taskDescription}
-                        </p>
-
-                        {log.deliverableUrl && (
-                          <div className="mt-3 flex items-center gap-2">
-                            <span className="text-[11px] text-neutral-500 font-mono">Deliverable Link:</span>
-                            <a
-                              href={log.deliverableUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[11px] text-red-400 hover:text-red-300 underline font-mono flex items-center gap-1 truncate max-w-md"
-                            >
-                              <span>{log.deliverableUrl}</span>
-                              <ExternalLink size={11} />
-                            </a>
-                          </div>
-                        )}
-
-                        {log.adminFeedback && (
-                          <div className="mt-3 bg-red-950/20 border border-red-500/30 rounded-xl p-3 text-xs">
-                            <span className="text-[10px] font-mono text-red-400 block mb-0.5 font-bold uppercase tracking-wide">
-                              Studio Admin Feedback / Revisions Note:
-                            </span>
-                            <p className="text-neutral-200 italic">{log.adminFeedback}</p>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 self-end md:self-start">
-                        <button
-                          onClick={() => {
-                            if (confirm(`Delete work entry for "${log.projectTitle}"?`)) {
-                              deleteWorkLog(log.id);
-                              showToast('Work entry deleted');
-                            }
-                          }}
-                          className="p-1.5 rounded-lg bg-neutral-800 hover:bg-red-950 text-neutral-400 hover:text-red-400 transition-colors"
-                          title="Delete Entry"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Modal: Log New Work */}
-            {isLoggingWork && (
-              <div className="fixed inset-0 z-[99999] bg-black/80 flex items-center justify-center p-4">
-                <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 max-w-lg w-full shadow-2xl relative">
-                  <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                    <Clock size={16} className="text-red-500" />
-                    <span>Log Daily Work & Output</span>
-                  </h3>
-                  <p className="text-xs text-neutral-400 mb-4 font-light">
-                    Submit your tasks, hours spent, and review deliverable link for admin monitoring.
-                  </p>
-
-                  <form onSubmit={handleAddWorkLog} className="space-y-3.5 text-xs">
-                    <div>
-                      <label className="block text-[11px] font-mono text-neutral-400 mb-1">
-                        Project / Episode Title *
-                      </label>
-                      <input
-                        type="text"
-                        value={workForm.projectTitle}
-                        onChange={(e) => setWorkForm({ ...workForm, projectTitle: e.target.value })}
-                        placeholder="e.g. CBC Bodycam Ep 49: Night Chase Cut"
-                        className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
-                        required
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-mono text-neutral-400 mb-1">
-                          Craft Category *
-                        </label>
-                        <select
-                          value={workForm.category}
-                          onChange={(e) => setWorkForm({ ...workForm, category: e.target.value as WorkCategory })}
-                          className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
-                        >
-                          <option value="Editorial">Editorial</option>
-                          <option value="Color Grading">Color Grading</option>
-                          <option value="VFX / Comp">VFX / Comp</option>
-                          <option value="Sound Design">Sound Design</option>
-                          <option value="Motion Graphics">Motion Graphics</option>
-                          <option value="3D / CGI">3D / CGI</option>
-                          <option value="QC / Delivery">QC / Delivery</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-mono text-neutral-400 mb-1">
-                          Hours Spent *
-                        </label>
-                        <input
-                          type="number"
-                          step="0.5"
-                          min="0.5"
-                          max="24"
-                          value={workForm.hoursSpent}
-                          onChange={(e) => setWorkForm({ ...workForm, hoursSpent: parseFloat(e.target.value) || 1 })}
-                          className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none font-mono"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-mono text-neutral-400 mb-1">
-                          Date of Work *
-                        </label>
-                        <input
-                          type="date"
-                          value={workForm.date}
-                          onChange={(e) => setWorkForm({ ...workForm, date: e.target.value })}
-                          className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none font-mono"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-mono text-neutral-400 mb-1">
-                          Initial Status
-                        </label>
-                        <select
-                          value={workForm.status}
-                          onChange={(e) => setWorkForm({ ...workForm, status: e.target.value as WorkStatus })}
-                          className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
-                        >
-                          <option value="Submitted for Review">Submitted for Review</option>
-                          <option value="In Progress">In Progress</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-mono text-neutral-400 mb-1">
-                        Task & Output Description *
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={workForm.taskDescription}
-                        onChange={(e) => setWorkForm({ ...workForm, taskDescription: e.target.value })}
-                        placeholder="Detail specific tasks completed, scene timecodes, audio repair or LUT passes applied..."
-                        className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-mono text-neutral-400 mb-1">
-                        Deliverable Review URL (Vimeo, Frame.io, Drive, etc.)
-                      </label>
-                      <input
-                        type="url"
-                        value={workForm.deliverableUrl}
-                        onChange={(e) => setWorkForm({ ...workForm, deliverableUrl: e.target.value })}
-                        placeholder="https://vimeo.com/... or Frame.io link"
-                        className="w-full bg-black border border-neutral-700 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none font-mono"
-                      />
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-3 border-t border-neutral-800">
-                      <button
-                        type="button"
-                        onClick={() => setIsLoggingWork(false)}
-                        className="px-4 py-2 rounded-xl bg-neutral-800 text-xs text-white/70 hover:text-white"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs text-white font-semibold"
-                      >
-                        Submit Work Log
                       </button>
                     </div>
                   </form>

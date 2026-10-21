@@ -1,11 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, ExternalLink, X, Eye, Youtube, Film, Tv, Mic, Box, Monitor, TrendingUp, Plus, Sparkles, Loader2, Check } from 'lucide-react';
+import { Play, ExternalLink, X, Eye, Youtube, Film, Tv, Mic, Box, Monitor, TrendingUp } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
-import { extractYoutubeId, getYoutubeThumb } from '../data/defaultData';
-import { fetchYoutubeVideoMetadata } from '../utils/youtubeMeta';
-import type { ProjectCategory } from '../types/siteData';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Category = 'All' | 'True Crime' | 'Bodycam' | 'Courtroom' | 'Tech' | 'Podcast' | 'Animation' | 'Commercial';
@@ -463,68 +460,12 @@ const YTEmbed: React.FC<{ id: string }> = ({ id }) => (
 
 // ─── Component ────────────────────────────────────────────────────────────────
 const Works: React.FC = () => {
-  const { data, addProject } = useSiteData();
+  const { data } = useSiteData();
   const PROJECTS = data.projects;
   const [selected, setSelected] = useState<Project | null>(null);
   const [filter, setFilter]     = useState<Category>('All');
   const [playing, setPlaying]   = useState(false);
   const modalRef                = useRef<HTMLDivElement>(null);
-
-  // ── Add Clip Modal State ──
-  const [isAddingClip, setIsAddingClip] = useState(false);
-  const [isFetchingMeta, setIsFetchingMeta] = useState(false);
-  const [metaStatus, setMetaStatus] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const [clipForm, setClipForm] = useState({
-    youtubeUrl: '',
-    title: '',
-    category: 'Bodycam' as ProjectCategory,
-    channel: '',
-    views: '2.5M',
-    duration: '18:30',
-    description: '',
-    tags: 'Bodycam, True Crime, 4K Remaster',
-  });
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
-  };
-
-  const handleAutoFetchClip = async (urlInput?: string) => {
-    const target = urlInput !== undefined ? urlInput : clipForm.youtubeUrl;
-    const ytid = extractYoutubeId(target);
-    if (!ytid) {
-      setMetaStatus({ type: 'error', msg: 'Please enter a valid YouTube link or ID first.' });
-      return;
-    }
-    setIsFetchingMeta(true);
-    setMetaStatus(null);
-    try {
-      const res = await fetchYoutubeVideoMetadata(target, { viewsWithSuffix: false });
-      if (res.success) {
-        setClipForm(prev => ({
-          ...prev,
-          title: res.title || prev.title,
-          channel: res.channel || prev.channel,
-          views: res.views || prev.views,
-          duration: res.duration || prev.duration,
-          description: prev.description || `High-energy cinematic documentary edit produced for ${res.channel}.`,
-        }));
-        setMetaStatus({
-          type: 'success',
-          msg: `Auto-fetched: "${res.title.slice(0, 32)}..." (${res.channel} • ${res.views} views)`,
-        });
-      } else {
-        setMetaStatus({ type: 'error', msg: res.error || 'Could not fetch video details' });
-      }
-    } catch {
-      setMetaStatus({ type: 'error', msg: 'Network error fetching video metadata' });
-    } finally {
-      setIsFetchingMeta(false);
-    }
-  };
 
   const filtered = filter === 'All'
     ? PROJECTS
@@ -598,10 +539,10 @@ const Works: React.FC = () => {
           ))}
         </motion.div>
 
-        {/* ── Category filters & Add Clip action ── */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-10">
+        {/* ── Category filters ── */}
+        <div className="flex justify-center mb-10">
           <motion.div
-            className="flex flex-wrap justify-center md:justify-start gap-2 sm:gap-2.5"
+            className="flex flex-wrap justify-center gap-2 sm:gap-2.5"
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -630,32 +571,6 @@ const Works: React.FC = () => {
               );
             })}
           </motion.div>
-
-          {/* Add Clip to Catalog Button */}
-          <motion.button
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            onClick={() => {
-              setClipForm({
-                youtubeUrl: '',
-                title: '',
-                category: (filter !== 'All' ? filter : 'Bodycam') as ProjectCategory,
-                channel: '',
-                views: '2.5M',
-                duration: '18:30',
-                description: '',
-                tags: 'Bodycam, True Crime, 4K Remaster',
-              });
-              setMetaStatus(null);
-              setIsAddingClip(true);
-            }}
-            data-cursor-hover="true"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-xs font-bold tracking-wider uppercase transition-all shadow-[0_0_24px_rgba(242,31,12,0.4)] hover:shadow-[0_0_32px_rgba(242,31,12,0.6)] hover:scale-105 active:scale-95 shrink-0"
-          >
-            <Plus size={14} className="stroke-[3]" />
-            <span>+ Add Clip to Catalog</span>
-          </motion.button>
         </div>
 
         {/* ── Project count ── */}
@@ -993,247 +908,6 @@ const Works: React.FC = () => {
         modalRoot
       )}
 
-      {/* ── Add Clip Modal ── */}
-      {modalRoot && isAddingClip && createPortal(
-        <div className="fixed inset-0 z-[99999] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-            <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-6 sm:p-7 max-w-lg w-full shadow-2xl relative max-h-[92vh] overflow-y-auto">
-              <button
-                onClick={() => {
-                  setIsAddingClip(false);
-                  setMetaStatus(null);
-                }}
-                className="absolute top-5 right-5 text-neutral-400 hover:text-white p-1 rounded-lg hover:bg-neutral-900 transition-colors"
-              >
-                <X size={18} />
-              </button>
-
-              <div className="flex items-center gap-2.5 mb-1">
-                <div className="w-8 h-8 rounded-lg bg-red-500/20 border border-red-500/30 flex items-center justify-center text-red-500">
-                  <Film size={16} />
-                </div>
-                <h3 className="text-lg font-bold text-white tracking-wide">Add New Clip to Catalog</h3>
-              </div>
-              <p className="text-xs text-neutral-400 mb-5">
-                Paste any YouTube video link to automatically fetch the title, channel name, live views, and duration.
-              </p>
-
-              <div className="space-y-4">
-                {/* YouTube URL with Auto-Fetch */}
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-medium text-neutral-300">YouTube URL or Video ID</label>
-                    <span className="text-[10px] text-neutral-500 flex items-center gap-1">
-                      <Sparkles size={11} className="text-yellow-400" /> Auto-fetches live data
-                    </span>
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={clipForm.youtubeUrl}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setClipForm({ ...clipForm, youtubeUrl: val });
-                        if (val.includes('youtu') || val.length === 11) {
-                          handleAutoFetchClip(val);
-                        }
-                      }}
-                      onPaste={(e) => {
-                        const pasted = e.clipboardData.getData('text');
-                        if (pasted) {
-                          handleAutoFetchClip(pasted);
-                        }
-                      }}
-                      placeholder="https://youtu.be/... or video ID"
-                      className="flex-1 bg-black/80 border border-neutral-800 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition-colors"
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      disabled={isFetchingMeta}
-                      onClick={() => handleAutoFetchClip()}
-                      className="px-4 py-2.5 bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors border border-neutral-700 shrink-0"
-                    >
-                      {isFetchingMeta ? (
-                        <>
-                          <Loader2 size={14} className="animate-spin text-red-500" />
-                          <span>Fetching...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles size={14} className="text-yellow-400" />
-                          <span>Auto-Fetch</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {isFetchingMeta && (
-                    <p className="text-[11px] text-yellow-400 flex items-center gap-1.5 mt-2 animate-pulse">
-                      <Loader2 size={12} className="animate-spin" />
-                      <span>Fetching title, channel & live views from YouTube...</span>
-                    </p>
-                  )}
-                  {!isFetchingMeta && metaStatus && (
-                    <p
-                      className={`text-[11px] flex items-center gap-1.5 mt-2 ${
-                        metaStatus.type === 'success' ? 'text-emerald-400' : 'text-amber-400'
-                      }`}
-                    >
-                      {metaStatus.type === 'success' ? <Check size={12} /> : null}
-                      <span>{metaStatus.msg}</span>
-                    </p>
-                  )}
-                </div>
-
-                {/* Title */}
-                <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-1">Clip Title</label>
-                  <input
-                    type="text"
-                    value={clipForm.title}
-                    onChange={(e) => setClipForm({ ...clipForm, title: e.target.value })}
-                    placeholder="e.g. 100 MPH Chase — Speeding Ticket Spirals"
-                    className="w-full bg-black/80 border border-neutral-800 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition-colors"
-                  />
-                </div>
-
-                {/* Channel & Category */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1">Channel / Client</label>
-                    <input
-                      type="text"
-                      value={clipForm.channel}
-                      onChange={(e) => setClipForm({ ...clipForm, channel: e.target.value })}
-                      placeholder="e.g. CBC Bodycam"
-                      className="w-full bg-black/80 border border-neutral-800 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1">Category</label>
-                    <select
-                      value={clipForm.category}
-                      onChange={(e) => setClipForm({ ...clipForm, category: e.target.value as ProjectCategory })}
-                      className="w-full bg-black/80 border border-neutral-800 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition-colors"
-                    >
-                      {['Bodycam', 'Courtroom', 'True Crime', 'Tech', 'Podcast', 'Animation', 'Commercial'].map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Views & Duration */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1">Live Views</label>
-                    <input
-                      type="text"
-                      value={clipForm.views}
-                      onChange={(e) => setClipForm({ ...clipForm, views: e.target.value })}
-                      placeholder="e.g. 2.8M"
-                      className="w-full bg-black/80 border border-neutral-800 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1">Duration</label>
-                    <input
-                      type="text"
-                      value={clipForm.duration}
-                      onChange={(e) => setClipForm({ ...clipForm, duration: e.target.value })}
-                      placeholder="e.g. 17:43"
-                      className="w-full bg-black/80 border border-neutral-800 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-1">Description / Summary</label>
-                  <textarea
-                    rows={2}
-                    value={clipForm.description}
-                    onChange={(e) => setClipForm({ ...clipForm, description: e.target.value })}
-                    placeholder="Brief description of the edit and footage..."
-                    className="w-full bg-black/80 border border-neutral-800 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none resize-none transition-colors"
-                  />
-                </div>
-
-                {/* Tags */}
-                <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-1">Tags (comma-separated)</label>
-                  <input
-                    type="text"
-                    value={clipForm.tags}
-                    onChange={(e) => setClipForm({ ...clipForm, tags: e.target.value })}
-                    placeholder="Bodycam, High Pursuit, 4K Remaster"
-                    className="w-full bg-black/80 border border-neutral-800 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition-colors"
-                  />
-                </div>
-
-                {/* Footer buttons */}
-                <div className="pt-3 flex justify-end gap-2.5 border-t border-neutral-900">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAddingClip(false);
-                      setMetaStatus(null);
-                    }}
-                    className="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-xs text-neutral-300 font-medium transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const ytIdVal = extractYoutubeId(clipForm.youtubeUrl);
-                      if (!ytIdVal || !clipForm.title) {
-                        alert('Please provide a valid YouTube link and clip title.');
-                        return;
-                      }
-                      const tagList = clipForm.tags
-                        .split(',')
-                        .map(t => t.trim())
-                        .filter(Boolean);
-
-                      addProject({
-                        title: clipForm.title,
-                        category: clipForm.category,
-                        channel: clipForm.channel || 'Studio Project',
-                        youtubeId: ytIdVal,
-                        externalUrl: clipForm.youtubeUrl.startsWith('http')
-                          ? clipForm.youtubeUrl
-                          : `https://youtu.be/${ytIdVal}`,
-                        description: clipForm.description,
-                        views: clipForm.views || '1.0M',
-                        duration: clipForm.duration || '15:00',
-                        tags: tagList,
-                        thumbnail: getYoutubeThumb(ytIdVal),
-                      });
-
-                      showToast(`Clip "${clipForm.title}" added to catalog!`);
-                      setIsAddingClip(false);
-                      setMetaStatus(null);
-                    }}
-                    className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition-all shadow-[0_0_16px_rgba(242,31,12,0.4)]"
-                  >
-                    Save Clip
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>,
-          modalRoot
-        )}
-
-        {/* Toast */}
-        {modalRoot && toastMessage && createPortal(
-          <div className="fixed bottom-6 right-6 z-[99999] bg-neutral-900 border border-red-500/40 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-medium animate-bounce">
-            <Check size={14} className="text-emerald-400" />
-            <span>{toastMessage}</span>
-          </div>,
-          modalRoot
-        )}
       </div>
     );
   };

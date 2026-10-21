@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Maximize2, Film, Radio } from 'lucide-react';
+import { Maximize2, Film } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { ReelScene } from '../types/siteData';
 
@@ -43,11 +43,6 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({ onOpen
     return () => clearInterval(interval);
   }, []);
 
-  const handleSceneChange = (index: number) => {
-    if (index === activeSceneIndex) return;
-    setIsIframeLoaded(false);
-    setActiveSceneIndex(index);
-  };
 
   const iframeSrc = `https://www.youtube-nocookie.com/embed/${activeScene.youtubeId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${activeScene.youtubeId}&playsinline=1&rel=0&showinfo=0&iv_load_policy=3&disablekb=1&modestbranding=1&start=${activeScene.startSec || 10}&enablejsapi=1`;
 
@@ -123,31 +118,8 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({ onOpen
         </div>
       </div>
 
-      {/* ── Bottom HUD Bar: Active Scene Switcher & Theater Mode Button ── */}
-      <div className="absolute bottom-4 sm:bottom-6 left-0 right-0 z-20 px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 pointer-events-auto">
-        {/* Reel Selector Pill Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2 bg-black/75 backdrop-blur-md p-1.5 rounded-full border border-white/10 shadow-2xl">
-          <div className="hidden lg:flex items-center gap-1.5 px-3 text-[10px] uppercase font-mono tracking-wider text-white/50 border-r border-white/10">
-            <Radio size={12} className="text-red-500 animate-pulse" />
-            <span>Active Reel:</span>
-          </div>
-
-          {scenes.map((scene, idx) => (
-            <button
-              key={scene.id}
-              onClick={() => handleSceneChange(idx)}
-              className={`px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-semibold tracking-wider transition-all duration-300 flex items-center gap-1.5 ${
-                activeSceneIndex === idx
-                  ? 'bg-red-600 text-white shadow-[0_0_15px_rgba(242,31,12,0.6)]'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <span>0{idx + 1}</span>
-              <span className="hidden md:inline truncate max-w-[120px]">{scene.client}</span>
-            </button>
-          ))}
-        </div>
-
+      {/* ── Bottom HUD Bar: Theater Mode Button ── */}
+      <div className="absolute bottom-4 sm:bottom-6 left-0 right-0 z-20 px-4 sm:px-8 flex items-center justify-end gap-3 pointer-events-auto">
         {/* Theater / Fullscreen Trigger */}
         <div className="flex items-center gap-3">
           <div className="hidden md:flex flex-col text-right">
